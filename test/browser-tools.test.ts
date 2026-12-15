@@ -47,12 +47,27 @@ beforeEach(async () => {
 afterEach(async () => { setBrowserToolsConnected(false); resetDurableForTests(); await removeTempDir(dir); });
 
 it('reads real files and sends a stable outbox result without executing a replay', async () => {
+  expect(token).toMatch(/^[0-9]{8}$/);
   await reply('read1', 'read_file');
   expect(result().data.result).toEqual({ text: 'original', sha256: sha('original') });
   const first = result().input;
   await fs.writeFile(path.join(dir, 'demo.txt'), 'changed');
   await acceptBrowserToolReply(m.session.id, m.session.conversationId);
   expect(result().input).toEqual(first);
+});
+
+it('reissues a legacy grant without accepting the old code or a mistyped new code', async () => {
+  const legacy = '11111111-2222-4333-8444-555555555555';
+  const state = await readDurable<Record<string, { token: string }>>('browser-tool-requests');
+  state![m.session.id]!.token = legacy;
+  await writeDurableNow('browser-tool-requests', state);
+  const instructions = await browserToolInstructions(m.session.id);
+  token = /Token for this project chat: (\d{8})/.exec(instructions)![1]!;
+  await reply('old-code', 'read_file', 'demo.txt', { token: legacy });
+  await reply('wrong-code', 'read_file', 'demo.txt', { token: token.replace(/.$/, n => n === '9' ? '8' : '9') });
+  expect(m.enqueue).not.toHaveBeenCalled();
+  await reply('current-code', 'read_file');
+  expect(result().data.result.text).toBe('original');
 });
 it('lists a real directory, creates and edits a file with revision checking', async () => {
   await reply('list', 'list_directory', '.');

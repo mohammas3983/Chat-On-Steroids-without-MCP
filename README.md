@@ -52,7 +52,7 @@ This fork adds an optional connection for ChatGPT conversations through the exis
 
 Existing file permissions and Read-only mode still apply. Read and write payloads are capped at 32 KiB. Edits require the SHA-256 from a prior read and creates refuse to overwrite existing files. See the [setup guide](docs/setup.md#browser-file-tools-without-mcp), [MCP tool reference](docs/tool-surface.md), and [external plugin guide](docs/plugins.md).
 
-Based on [Chat On Steroids](https://github.com/totec448-spec/chat-on-steroids), distributed under its [MIT license](LICENSE).
+This repository is an independent adaptation of [Chat On Steroids](https://github.com/totec448-spec/chat-on-steroids), with additional browser-file-tool integration and related fixes. It preserves the upstream MIT license and attribution; see [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). This project is not affiliated with or endorsed by the upstream authors or OpenAI.
 
 ## What you get
 
